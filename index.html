@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Andrei & Bianca</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow-x:hidden;background:#f5f0ea;}
+#envelope-screen{
+  position:fixed;inset:0;z-index:1000;
+  background:linear-gradient(160deg,#f0e6d6 0%,#e8d9c4 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .8s ease,visibility .8s ease;
+}
+#envelope-screen.hidden{opacity:0;visibility:hidden;}
+.hint{font-family:'Jost',sans-serif;font-weight:300;font-size:.7rem;letter-spacing:5px;text-transform:uppercase;color:#b0936e;margin-bottom:48px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+.env-wrap{width:280px;height:190px;perspective:900px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.envelope{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .1s ease;}
+.envelope:active{transform:scale(.97);}
+.env-body{position:absolute;inset:0;background:linear-gradient(170deg,#f7efe3 0%,#ede0cc 100%);border-radius:4px 4px 8px 8px;box-shadow:0 20px 60px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.1);}
+.env-body::before{content:'';position:absolute;bottom:0;left:0;width:0;height:0;border-style:solid;border-width:0 0 95px 140px;border-color:transparent transparent #ddd0b8 transparent;}
+.env-body::after{content:'';position:absolute;bottom:0;right:0;width:0;height:0;border-style:solid;border-width:0 140px 95px 0;border-color:transparent #d4c5ab transparent transparent;}
+.env-bottom{position:absolute;bottom:0;left:0;right:0;height:95px;background:linear-gradient(180deg,#e8d9c2 0%,#ddd0b8 100%);clip-path:polygon(0% 100%,50% 0%,100% 100%);}
+.env-flap{position:absolute;top:0;left:0;right:0;height:130px;transform-origin:top center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,0,.2,1);z-index:4;}
+.env-flap-front{position:absolute;inset:0;background:linear-gradient(180deg,#efe2cc 0%,#e0cfb4 60%,#d6c4a2 100%);clip-path:polygon(0% 0%,50% 100%,100% 0%);backface-visibility:hidden;}
+.env-flap-shadow{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08) 0%,rgba(0,0,0,0) 60%);clip-path:polygon(0% 0%,50% 100%,100% 0%);backface-visibility:hidden;}
+.seal{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;z-index:5;background:radial-gradient(circle at 40% 38%,#c4885a,#8b4e1e);box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:18px;color:rgba(255,255,255,.85);transition:opacity .4s ease,transform .4s ease;pointer-events:none;}
+.letter{position:absolute;left:16px;right:16px;bottom:8px;height:160px;z-index:3;background:#faf7f2;border-radius:3px;box-shadow:0 -2px 12px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translateY(0px);transition:transform 1s cubic-bezier(.2,.8,.3,1) .3s;pointer-events:none;}
+.letter-inner{text-align:center;padding:12px;}
+.l-names{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;font-style:italic;color:#6b4f2a;letter-spacing:1px;line-height:1.3;}
+.l-amp{color:#b89060;margin:0 4px;}
+.l-date{font-family:'Jost',sans-serif;font-weight:200;font-size:.6rem;letter-spacing:4px;text-transform:uppercase;color:#a08060;margin-top:6px;}
+.letter-deco{width:40px;height:1px;background:#d4b896;margin:8px auto;}
+.envelope.open .env-flap{transform:rotateX(-178deg);}
+.envelope.open .seal{opacity:0;transform:translateX(-50%) scale(.5);}
+.envelope.open .letter{transform:translateY(-110px);}
+#main{opacity:0;transition:opacity 1s ease;}
+#main.visible{opacity:1;}
+.hero{min-height:100svh;background:#f5f0ea;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px 80px;text-align:center;position:relative;}
+.hero::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:1px;height:56px;background:rgba(107,79,42,.3);}
+.tag{font-family:'Jost',sans-serif;font-weight:300;font-size:.62rem;letter-spacing:7px;text-transform:uppercase;color:#a08060;margin-bottom:36px;}
+.hero-names{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,12vw,5.5rem);font-weight:300;color:#3a2a1a;line-height:1;letter-spacing:-1px;}
+.hero-names em{font-style:italic;display:block;}
+.hero-amp{font-size:.45em;color:#c4a070;display:block;margin:8px 0;font-style:normal;}
+.hero-date{font-family:'Jost',sans-serif;font-weight:200;font-size:.68rem;letter-spacing:6px;text-transform:uppercase;color:#7a5c3a;margin-top:40px;}
+.hero-loc{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:#a08060;margin-top:6px;}
+.cnt-section{padding:56px 24px;background:#efe8db;text-align:center;}
+.cnt-label{font-family:'Jost',sans-serif;font-weight:200;font-size:.6rem;letter-spacing:6px;text-transform:uppercase;color:#a08060;margin-bottom:28px;}
+.cnt{display:flex;justify-content:center;gap:clamp(16px,5vw,40px);}
+.cnt-box{min-width:56px;}
+.cnt-n{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,8vw,3.2rem);font-weight:300;color:#3a2a1a;display:block;line-height:1;}
+.cnt-l{font-family:'Jost',sans-serif;font-weight:200;font-size:.58rem;letter-spacing:4px;text-transform:uppercase;color:#b0936e;margin-top:4px;}
+.prog-section{padding:64px 24px;max-width:480px;margin:0 auto;}
+.sec-label{font-family:'Jost',sans-serif;font-weight:200;font-size:.6rem;letter-spacing:7px;text-transform:uppercase;color:#a08060;margin-bottom:32px;text-align:center;}
+.event{display:flex;gap:20px;align-items:flex-start;margin-bottom:28px;}
+.event:last-child{margin-bottom:0;}
+.ev-time{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;color:#3a2a1a;min-width:52px;line-height:1;}
+.ev-time small{display:block;font-family:'Jost',sans-serif;font-size:.55rem;letter-spacing:3px;text-transform:uppercase;color:#b0936e;font-weight:200;margin-top:2px;}
+.ev-sep{width:1px;background:#d4c4a8;align-self:stretch;min-height:44px;flex-shrink:0;}
+.ev-name{font-size:.9rem;font-weight:400;color:#3a2a1a;margin-bottom:3px;}
+.ev-place{font-size:.8rem;color:#9a7a5a;font-weight:300;line-height:1.6;}
+.rsvp-section{background:#3a2a1a;padding:64px 24px;text-align:center;}
+.rsvp-label{font-family:'Jost',sans-serif;font-weight:200;font-size:.58rem;letter-spacing:8px;text-transform:uppercase;color:#7a5c3a;margin-bottom:12px;}
+.rsvp-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;color:#f0e6d6;margin-bottom:6px;}
+.rsvp-dead{font-family:'Jost',sans-serif;font-weight:200;font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:#6a4c2a;margin-bottom:44px;}
+.fmax{max-width:360px;margin:0 auto;}
+.fg{margin-bottom:24px;text-align:left;}
+.fg label{display:block;font-family:'Jost',sans-serif;font-weight:200;font-size:.57rem;letter-spacing:5px;text-transform:uppercase;color:#7a5c3a;margin-bottom:8px;}
+.fg input,.fg select,.fg textarea{width:100%;background:transparent;border:none;border-bottom:1px solid #4a3520;padding:8px 0;color:#f0e6d6;font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;outline:none;-webkit-appearance:none;border-radius:0;}
+.fg input::placeholder,.fg textarea::placeholder{color:#5a4030;}
+.fg select option{background:#3a2a1a;color:#f0e6d6;}
+.radios{display:flex;gap:12px;}
+.r-opt{flex:1;border:1px solid #4a3520;padding:11px 8px;text-align:center;cursor:pointer;font-family:'Jost',sans-serif;font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:#6a4c2a;font-weight:300;transition:all .2s;-webkit-tap-highlight-color:transparent;}
+.r-opt.on{border-color:#c4a070;color:#c4a070;}
+.submit-btn{margin-top:12px;width:100%;background:transparent;border:1px solid #5a4030;color:#7a5c3a;font-family:'Jost',sans-serif;font-size:.62rem;letter-spacing:6px;text-transform:uppercase;font-weight:300;padding:15px;cursor:pointer;transition:all .2s;-webkit-tap-highlight-color:transparent;}
+.submit-btn:active{border-color:#c4a070;color:#c4a070;}
+.ok-msg{display:none;margin-top:24px;font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-style:italic;color:#9a7a5a;}
+footer{text-align:center;padding:36px 16px;background:#f5f0ea;font-family:'Jost',sans-serif;font-weight:200;font-size:.58rem;letter-spacing:5px;text-transform:uppercase;color:#b0936e;}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease;}
+.reveal.shown{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<div id="envelope-screen">
+  <div class="hint">atinge pentru a deschide</div>
+  <div class="env-wrap" id="envWrap">
+    <div class="envelope" id="env">
+      <div class="env-body"></div>
+      <div class="env-bottom"></div>
+      <div class="letter">
+        <div class="letter-inner">
+          <div class="l-names">Andrei <span class="l-amp">&</span> Bianca</div>
+          <div class="letter-deco"></div>
+          <div class="l-date">14 Septembrie 2025</div>
+        </div>
+      </div>
+      <div class="env-flap">
+        <div class="env-flap-front"></div>
+        <div class="env-flap-shadow"></div>
+      </div>
+      <div class="seal">❧</div>
+    </div>
+  </div>
+</div>
+
+<div id="main">
+  <section class="hero">
+    <div class="tag">vă invită la nunta lor</div>
+    <div class="hero-names">
+      <em>Andrei</em>
+      <span class="hero-amp">—&—</span>
+      <em>Bianca</em>
+    </div>
+    <div class="hero-date">Sâmbătă · 14 Septembrie 2025</div>
+    <div class="hero-loc">Restaurant Lago Snagov</div>
+  </section>
+
+  <section class="cnt-section reveal">
+    <div class="cnt-label">mai sunt până la nuntă</div>
+    <div class="cnt" id="cnt"></div>
+  </section>
+
+  <section class="prog-section reveal">
+    <div class="sec-label">Programul zilei</div>
+    <div class="event">
+      <div class="ev-time">14<small>ora</small></div>
+      <div class="ev-sep"></div>
+      <div class="ev-info">
+        <div class="ev-name">Cununie Civilă</div>
+        <div class="ev-place">Primăria Sector 1<br>Bd. Banu Manta nr. 9</div>
+      </div>
+    </div>
+    <div class="event">
+      <div class="ev-time">17<small>ora</small></div>
+      <div class="ev-sep"></div>
+      <div class="ev-info">
+        <div class="ev-name">Cununie Religioasă</div>
+        <div class="ev-place">Biserica Sf. Nicolae<br>Str. Florilor nr. 5</div>
+      </div>
+    </div>
+    <div class="event">
+      <div class="ev-time">19<small>ora</small></div>
+      <div class="ev-sep"></div>
+      <div class="ev-info">
+        <div class="ev-name">Petrecerea</div>
+        <div class="ev-place">Restaurant Lago Snagov<br>Snagov, Ilfov</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rsvp-section reveal">
+    <div class="rsvp-label">confirmă prezența</div>
+    <div class="rsvp-title">RSVP</div>
+    <div class="rsvp-dead">până pe 1 august 2025</div>
+    <div class="fmax">
+      <div class="fg">
+        <label>Numele tău</label>
+        <input type="text" id="rname" placeholder="Prenume Nume"/>
+      </div>
+      <div class="fg">
+        <label>Număr de persoane</label>
+        <select id="rguests">
+          <option value="">—</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Participi?</label>
+        <div class="radios">
+          <div class="r-opt" id="opt-da" onclick="pick('da')">Da, cu drag</div>
+          <div class="r-opt" id="opt-nu" onclick="pick('nu')">Nu pot</div>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Mențiuni</label>
+        <textarea id="rnotes" rows="2" placeholder="Alergii, cerințe speciale..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="sendRSVP()">Trimite confirmarea →</button>
+      <div class="ok-msg" id="ok-msg"></div>
+    </div>
+  </section>
+
+  <footer>Andrei & Bianca · 14 · 09 · 2025</footer>
+</div>
+
+<script>
+var opened=false;
+function openEnv(){
+  if(opened)return;
+  opened=true;
+  document.getElementById('env').classList.add('open');
+  setTimeout(function(){
+    document.getElementById('envelope-screen').classList.add('hidden');
+    document.getElementById('main').classList.add('visible');
+    checkReveal();
+  },1700);
+}
+document.getElementById('envWrap').addEventListener('click',openEnv);
+document.getElementById('envWrap').addEventListener('touchend',function(e){e.preventDefault();openEnv();});
+
+function pad(n){return n<10?'0'+n:String(n);}
+function tick(){
+  var t=new Date('2025-09-14T14:00:00')-new Date();
+  var el=document.getElementById('cnt');
+  if(!el)return;
+  if(t<=0){el.innerHTML='<span style="font-family:\'Cormorant Garamond\',serif;font-size:1.2rem;font-style:italic;color:#6b4f2a;">A sosit ziua cea mare!</span>';return;}
+  var parts=[{n:Math.floor(t/86400000),l:'zile'},{n:Math.floor(t%86400000/3600000),l:'ore'},{n:Math.floor(t%3600000/60000),l:'min'},{n:Math.floor(t%60000/1000),l:'sec'}];
+  el.innerHTML=parts.map(function(p){return'<div class="cnt-box"><span class="cnt-n">'+pad(p.n)+'</span><span class="cnt-l">'+p.l+'</span></div>';}).join('');
+}
+tick();setInterval(tick,1000);
+
+function checkReveal(){
+  document.querySelectorAll('.reveal').forEach(function(el){
+    if(el.getBoundingClientRect().top<window.innerHeight-60)el.classList.add('shown');
+  });
+}
+window.addEventListener('scroll',checkReveal);
+
+var chosen='';
+function pick(v){
+  chosen=v;
+  document.getElementById('opt-da').className='r-opt'+(v==='da'?' on':'');
+  document.getElementById('opt-nu').className='r-opt'+(v==='nu'?' on':'');
+}
+function sendRSVP(){
+  var n=document.getElementById('rname').value.trim();
+  var g=document.getElementById('rguests').value;
+  var msg=document.getElementById('ok-msg');
+  if(!n||!g||!chosen){msg.style.display='block';msg.style.color='#7a5c3a';msg.textContent='Te rugăm completează toate câmpurile.';return;}
+  msg.style.display='block';msg.style.color='#9a7a5a';
+  msg.textContent=chosen==='da'?'Minunat, '+n+'! Abia așteptăm să te vedem! ❧':'Mulțumim că ne-ai anunțat, '+n+'. Ne pare rău că nu poți fi alături de noi.';
+  document.querySelector('.submit-btn').style.display='none';
+}
+</script>
+</body>
+</html>
